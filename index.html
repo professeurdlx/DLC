@@ -128,9 +128,12 @@ const DOCUMENTS = {
   "6e": [],
   "5e": [],
   "3e": [
-    {dossier:"Brevet", titre:"Les modalit\u00e9s du brevet 2027", description:"\u00c9preuves, dur\u00e9es, bar\u00e8mes, calcul de la note et mentions.", lien:"documents/brevet-3e-2027.html"}
+    {dossier:"1. Correction Devoir 1 \u2013 Premi\u00e8re Guerre mondiale", titre:"Les violences de la Premi\u00e8re Guerre mondiale : au front et \u00e0 l\u2019arri\u00e8re", description:"Correction du devoir d\u2019\u00e9tude documentaire (Histoire, chapitre 1), avec les attendus de chaque question. PDF, 2 pages.", lien:"documents/3e-correction-devoir-1-premiere-guerre-mondiale.pdf"},
+    {dossier:"2. Correction DS commun 1", titre:"Devoir type brevet : G\u00e9ographie et Histoire", description:"L\u2019aire urbaine de Toulouse (analyse de documents) et le r\u00e9gime nazi (d\u00e9veloppement construit), avec le bar\u00e8me. PDF, 4 pages.", lien:"documents/3e-correction-ds-commun-1.pdf"},
+    {dossier:"Le brevet 2027", titre:"Les modalit\u00e9s du brevet 2027", description:"\u00c9preuves, dur\u00e9es, bar\u00e8mes, calcul de la note et mentions.", lien:"documents/brevet-3e-2027.html"}
   ]
 };
+const DOCS_LABEL = {"3e": "Correction DS/Brevets"};
 const MANUEL_NUMERIQUE = {
   "5e": "https://www.editions-hatier.fr/flip/flex/97824010201539"
 };
@@ -262,7 +265,7 @@ function goNiveau(key){
   const manuelTab = manuelUrl
     ? `<a class="matiere-tab" style="--tab-accent:${meta.accent}" href="${manuelUrl}" target="_blank" rel="noopener noreferrer">Livre num\u00e9rique</a>`
     : '';
-  const docsTab = `<button class="matiere-tab" style="--tab-accent:${meta.accent}" onclick='goDocuments(${jsAttr(key)})'>Documents</button>`;
+  const docsTab = `<button class="matiere-tab" style="--tab-accent:${meta.accent}" onclick='goDocuments(${jsAttr(key)})'>${DOCS_LABEL[key] || 'Documents'}</button>`;
   showView(`
     <div class="eyebrow">Niveau</div>
     <h1 class="page-title display">${meta.label}</h1>
@@ -302,10 +305,10 @@ function goDocuments(niveauKey){
   }
   showView(`
     <div class="eyebrow">${meta.label}</div>
-    <h1 class="page-title display">Documents</h1>
+    <h1 class="page-title display">${DOCS_LABEL[niveauKey] || 'Documents'}</h1>
     <p class="page-sub">Clique sur un dossier pour voir ce qu\u0027il contient. Chaque document s\u0027ouvre dans un nouvel onglet.</p>
     ${corps}`);
-  setBreadcrumb([{label:'Accueil',action:'goHome()'},{label:meta.label,action:`goNiveau(${jsAttr(niveauKey)})`},{label:'Documents',action:''}]);
+  setBreadcrumb([{label:'Accueil',action:'goHome()'},{label:meta.label,action:`goNiveau(${jsAttr(niveauKey)})`},{label:DOCS_LABEL[niveauKey] || 'Documents',action:''}]);
 }
 function goMatiere(niveauKey, matiere){
   if(matiere==='EMC'){ goEMC(); return; }
