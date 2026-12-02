@@ -140,6 +140,41 @@ const MANUEL_NUMERIQUE = {
 let ROWS = [];
 let currentChapterRow = null;
 let state = {niveau:null, matiere:null};
+const CONTENU_CSV = "contenu/site.csv";
+function parseCSV(text){
+  if(text.charCodeAt(0)===0xFEFF) text = text.slice(1);
+  const rows = []; let row = []; let field = ''; let q = false;
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    if(q){
+      if(ch==='"'){ if(text[i+1]==='"'){ field+='"'; i++; } else q = false; }
+      else field += ch;
+    } else if(ch==='"') q = true;
+    else if(ch===','){ row.push(field); field=''; }
+    else if(ch==='\n' || ch==='\r'){
+      if(ch==='\r' && text[i+1]==='\n') i++;
+      row.push(field); rows.push(row); row=[]; field='';
+    } else field += ch;
+  }
+  if(field!=='' || row.length){ row.push(field); rows.push(row); }
+  return rows;
+}
+async function fetchCsvRows(url){
+  const res = await fetch(url, {cache:'no-cache'});
+  if(!res.ok) throw new Error('csv_inaccessible');
+  const rows = parseCSV(await res.text());
+  const cols = rows.shift() || [];
+  if(!cols.includes('Niveau') || !cols.includes('Chapitre')) throw new Error('csv_illisible');
+  return rows.filter(r => r.some(v => v !== '')).map(r => {
+    const obj = {};
+    cols.forEach((c,i) => {
+      let v = r[i] !== undefined ? r[i] : '';
+      if(c==='Ordre' && v!=='' && !isNaN(v)) v = Number(v);
+      obj[c] = v;
+    });
+    return obj;
+  });
+}
 async function fetchSheetRows(sheetId, onglet){
   let url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
   if(onglet) url += `&sheet=${encodeURIComponent(onglet)}`;
@@ -175,6 +210,12 @@ function mergeRows(baseRows, updateRows){
   return Object.values(byKey);
 }
 async function loadData(){
+  try {
+    const csvRows = await fetchCsvRows(CONTENU_CSV);
+    if(csvRows.length){ ROWS = csvRows; return; }
+  } catch(e) {
+    console.warn('Fichier de contenu GitHub inaccessible, lecture du Google Sheet de secours.', e);
+  }
   let baseRows = [];
   try {
     baseRows = await fetchSheetRows(SHEET_ID);
